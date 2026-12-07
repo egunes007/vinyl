@@ -8,7 +8,7 @@ const metrics = [
  ['10″', albums.filter(a=>formatClass(a)==='ten').length], ['Single', albums.filter(a=>formatClass(a)==='single').length],
  ['Taş plak', albums.filter(a=>formatClass(a)==='shellac').length], ['Flexi', albums.filter(a=>formatClass(a)==='flexi').length],
  ['Sanatçı', countDistinct(albums.map(a=>a.artist))], ['Sanatçı ülkesi', countDistinct(albums.flatMap(a=>(a.artistCountry || '').split(',').map(s=>s.trim())))],
- ['İmzalı plak', signedAlbums.length], ['Müzik türü', countDistinct((live ? payload.albums : albums).flatMap(a=>(a.genre || '').split(',').map(s=>s.trim())))]
+ ['İmzalı plak', signedAlbums.length], ['Tinyvinyl', albums.filter(a => (a.format || '').trim().toLowerCase() === 'tinyvinyl').length]
 ];
 // Derive from the existing link so WordPress installations in subdirectories work too.
 const signedLink = document.querySelector('#signed-feature .text-link').href;
@@ -18,7 +18,7 @@ function listURL(format) {const url=new URL(collectionURL);if(format)url.searchP
 const formatOptions = [['','Tüm formatlar'],['lp','LP'],['double','İkili LP — LP (2)'],['boxset','Boxset'],['ten','10″'],['single','Single'],['shellac','Taş plak — 78'],['flexi','Flexi — Flaxy'],['other','Diğer']];
 const metricFormats=['','lp','double','boxset','ten','single','shellac','flexi'];
 statsNode.innerHTML=metrics.map(([label,n],i)=>{
- const id=({0:'album-count',8:'artist-count',11:'genre-count'})[i];
+ const id=({0:'album-count',8:'artist-count',11:'tinyvinyl-count'})[i];
  const content=`<strong${id ? ' id="'+id+'"' : ''}>${n}</strong><span>${label}</span>`;
  const href=i<8?listURL(metricFormats[i]):i===10?signedLink:null;
  return href?`<a class="stat-card" href="${href}">${content}</a>`:`<div class="stat-card">${content}</div>`;

@@ -65,6 +65,12 @@ assert.equal(unsafeManual.window.document.querySelector('#collection-grid img'),
 console.log('PASS: NocoDB cover priority, manual-to-Discogs-to-placeholder fallback, cross-origin manual image rejection');
 const dashboardHome=render(rows,false,'home'), hd=dashboardHome.window.document;
 assert.equal(hd.querySelectorAll('.stats .stat-card').length,12);
+assert.equal(hd.querySelector('#tinyvinyl-count').textContent,'0');
+const tinyvinylRows=['Tinyvinyl',' tinyvinyl ','LP','Tinyvinyl single',undefined]
+ .map((format,index)=>({...rows[0],album:'Format '+index,format,formatClass:'other'}));
+const tinyvinylStats=render(tinyvinylRows,false,'home').window.document.querySelector('.stats');
+assert.equal(tinyvinylStats.lastElementChild.textContent,'2Tinyvinyl');
+assert.equal(tinyvinylStats.querySelector('#genre-count'),null);
 assert.equal(hd.querySelector('#collection').hidden,true);
 assert.equal(hd.querySelector('#collection-grid').children.length,0);
 assert.equal(hd.querySelector('#dashboard-reports').hidden,false);
@@ -106,13 +112,13 @@ console.log('PASS: year selection, cumulative past, monthly columns and full-lis
 const categories=['lp','double','boxset','ten','single','shellac','flexi'];
 const categoryRows=categories.map((formatClass,i)=>({...rows[0],artist:'Artist '+i,album:'Record '+i,formatClass,artistCountry:i%2?'Türkiye':'Fransa',genre:i%2?'Rock':'Jazz'}));
 const metricDoc=render(categoryRows,false,'home').window.document;
-assert.deepEqual([...metricDoc.querySelectorAll('.stats strong')].map(n=>Number(n.textContent)),[7,1,1,1,1,1,1,1,7,2,7,2]);
+assert.deepEqual([...metricDoc.querySelectorAll('.stats strong')].map(n=>Number(n.textContent)),[7,1,1,1,1,1,1,1,7,2,7,0]);
 const topDoc=render(Array.from({length:15},(_,i)=>({...rows[0],artist:'Artist '+i})),false,'home').window.document;
 assert.equal(topDoc.querySelectorAll('.top-artists ol:first-of-type')[0].children.length,10);
 const emptyHome=render([],true,'home').window.document;
 assert.ok(emptyHome.querySelector('.demo').textContent.includes('yüklenemiyor'));
 assert.equal(emptyHome.querySelectorAll('#featured-grid [data-album]').length,0);
-console.log('PASS: exact format metric counts, distinct artist countries and genres, Top 10 limit, connection-error state');
+console.log('PASS: exact format metric counts, distinct artist countries and Tinyvinyl count, Top 10 limit, connection-error state');
 
 const sortableRows=[
  {...rows[0],artist:'Z',album:'Old',purchaseOrder:0},
